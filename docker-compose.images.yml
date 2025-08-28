@@ -1,0 +1,22 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=Your_strong_!Passw0rd
+    ports: ["1433:1433"]
+
+  api:
+    image: mirzayevv/dockerhw-api:latest
+    environment:
+      - ASPNETCORE_URLS=http://0.0.0.0:5000
+      - ConnectionStrings__Default=Server=db;Database=AuthApiDb;User Id=sa;Password=Your_strong_!Passw0rd;TrustServerCertificate=True;
+    depends_on: [db]
+    ports: ["5000:5000"]
+
+  front:
+    image: mirzayevv/dockerhw-front:latest
+    environment:
+      - VITE_API_BASE=http://localhost:5000  
+    depends_on: [api]
+    ports: ["5173:5173"]
